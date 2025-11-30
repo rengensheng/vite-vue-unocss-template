@@ -1,24 +1,32 @@
-// Form Components
-export { default as Button } from './Button.vue'
-export { default as Input } from './Input.vue'
-export { default as Textarea } from './Textarea.vue'
-export { default as Checkbox } from './Checkbox.vue'
-export { default as Switch } from './Switch.vue'
-export { default as RadioGroup } from './RadioGroup.vue'
-export { default as Listbox } from './Listbox.vue'
-export { default as Combobox } from './Combobox.vue'
-export { default as Fieldset } from './Fieldset.vue'
+// Import CSS theme
+import './theme.css'
 
-// UI Components
-export { default as Dialog } from './Dialog.vue'
-export { default as DropdownMenu } from './DropdownMenu.vue'
-export { default as DropdownMenuItem } from './DropdownMenuItem.vue'
-export { default as Popover } from './Popover.vue'
-export { default as Tabs } from './Tabs.vue'
-export { default as Disclosure } from './Disclosure.vue'
+// Export all components
+export { default as UiButton } from './Button.vue'
+export { default as UiInput } from './Input.vue'
+export { default as UiTextarea } from './Textarea.vue'
+export { default as UiCheckbox } from './Checkbox.vue'
+export { default as UiFieldset } from './Fieldset.vue'
+export { default as UiSwitch } from './Switch.vue'
+export { default as UiDialog } from './Dialog.vue'
+export { default as UiPopover } from './Popover.vue'
+export { default as UiDropdownMenu } from './DropdownMenu.vue'
+export { default as UiDropdownMenuItem } from './DropdownMenuItem.vue'
+export { default as UiDisclosure } from './Disclosure.vue'
+export { default as UiTabs } from './Tabs.vue'
+export { default as UiListbox } from './Listbox.vue'
+export { default as UiCombobox } from './Combobox.vue'
+export { default as UiRadioGroup } from './RadioGroup.vue'
+export { default as UiTransition } from './Transition.vue'
 
-// Types
-export type { Size, Variant, ColorScheme } from './types'
-export type { RadioOption } from './RadioGroup.vue'
-export type { SelectOption } from './Listbox.vue'
-export type { TabItem } from './Tabs.vue'
+// Export types
+export type {
+  Size,
+  Variant,
+  InputVariant,
+  SelectOption,
+  TabItem,
+  DisclosureItem,
+  Placement,
+  MenuItem,
+} from './types'

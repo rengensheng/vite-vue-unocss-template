@@ -1,0 +1,536 @@
+/**
+ * UI Design System - Theme CSS Variables
+ * Based on Modern UI Design Specification
+ *
+ * Four color schemes:
+ * 1. Modern Blue (default) - Clean, professional
+ * 2. Warm Sunset - Warm, emotional
+ * 3. Neo Mint - Fresh, modern tech
+ * 4. Slate Dark - Dark theme
+ */
+
+:root {
+  /* ============================================
+   * Typography System
+   * ============================================ */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Font Sizes */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 40px;
+
+  /* Font Weights */
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* Line Heights */
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  /* ============================================
+   * Spacing System (8pt Grid)
+   * ============================================ */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ============================================
+   * Border Radius
+   * ============================================ */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  /* ============================================
+   * Shadows
+   * ============================================ */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  /* ============================================
+   * Transitions & Animations
+   * ============================================ */
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 400ms;
+
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* ============================================
+   * Z-Index Scale
+   * ============================================ */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+
+  /* ============================================
+   * Component Sizes
+   * ============================================ */
+  /* Button Heights */
+  --btn-height-sm: 32px;
+  --btn-height-md: 40px;
+  --btn-height-lg: 48px;
+
+  /* Input Heights */
+  --input-height-sm: 32px;
+  --input-height-md: 40px;
+  --input-height-lg: 48px;
+
+  /* Icon Sizes */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+}
+
+/* ============================================
+ * Theme: Modern Blue (Default)
+ * Clean, professional - Enterprise/Tools
+ * ============================================ */
+:root,
+[data-theme="modern-blue"] {
+  /* Primary Colors */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-active: #1E40AF;
+  --color-primary-light: #DBEAFE;
+  --color-primary-lighter: #EFF6FF;
+
+  /* Secondary Colors */
+  --color-secondary: #06B6D4;
+  --color-secondary-hover: #0891B2;
+  --color-secondary-active: #0E7490;
+  --color-secondary-light: #CFFAFE;
+
+  /* Functional Colors */
+  --color-success: #10B981;
+  --color-success-hover: #059669;
+  --color-success-light: #D1FAE5;
+
+  --color-warning: #F59E0B;
+  --color-warning-hover: #D97706;
+  --color-warning-light: #FEF3C7;
+
+  --color-danger: #EF4444;
+  --color-danger-hover: #DC2626;
+  --color-danger-light: #FEE2E2;
+
+  --color-info: #3B82F6;
+  --color-info-hover: #2563EB;
+  --color-info-light: #DBEAFE;
+
+  /* Neutral Colors */
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F1F5F9;
+  --color-surface-active: #E2E8F0;
+
+  --color-border: #E2E8F0;
+  --color-border-hover: #CBD5E1;
+  --color-border-focus: #2563EB;
+
+  /* Text Colors */
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #94A3B8;
+  --color-text-disabled: #CBD5E1;
+  --color-text-inverse: #FFFFFF;
+  --color-text-on-primary: #FFFFFF;
+
+  /* Overlay */
+  --color-overlay: rgb(15 23 42 / 0.5);
+
+  /* Focus Ring */
+  --color-focus-ring: rgb(37 99 235 / 0.5);
+}
+
+/* ============================================
+ * Theme: Warm Sunset
+ * Warm, emotional - Lifestyle/Consumer
+ * ============================================ */
+[data-theme="warm-sunset"] {
+  /* Primary Colors */
+  --color-primary: #FF6B6B;
+  --color-primary-hover: #FF4D4D;
+  --color-primary-active: #E63946;
+  --color-primary-light: #FFE5E5;
+  --color-primary-lighter: #FFF5F5;
+
+  /* Secondary Colors */
+  --color-secondary: #FF9F43;
+  --color-secondary-hover: #F08030;
+  --color-secondary-active: #D97020;
+  --color-secondary-light: #FFF0E0;
+
+  /* Functional Colors */
+  --color-success: #34D399;
+  --color-success-hover: #10B981;
+  --color-success-light: #D1FAE5;
+
+  --color-warning: #F59E0B;
+  --color-warning-hover: #D97706;
+  --color-warning-light: #FEF3C7;
+
+  --color-danger: #E11D48;
+  --color-danger-hover: #BE123C;
+  --color-danger-light: #FFE4E6;
+
+  --color-info: #3B82F6;
+  --color-info-hover: #2563EB;
+  --color-info-light: #DBEAFE;
+
+  /* Neutral Colors */
+  --color-background: #FFF8F2;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #FFF5ED;
+  --color-surface-active: #FFEDD5;
+
+  --color-border: #FED7AA;
+  --color-border-hover: #FDBA74;
+  --color-border-focus: #FF6B6B;
+
+  /* Text Colors */
+  --color-text-primary: #1F2D3D;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #94A3B8;
+  --color-text-disabled: #CBD5E1;
+  --color-text-inverse: #FFFFFF;
+  --color-text-on-primary: #FFFFFF;
+
+  /* Overlay */
+  --color-overlay: rgb(31 45 61 / 0.5);
+
+  /* Focus Ring */
+  --color-focus-ring: rgb(255 107 107 / 0.5);
+}
+
+/* ============================================
+ * Theme: Neo Mint
+ * Fresh, modern tech - Health/FinTech/Fashion
+ * ============================================ */
+[data-theme="neo-mint"] {
+  /* Primary Colors */
+  --color-primary: #2DD4BF;
+  --color-primary-hover: #14B8A6;
+  --color-primary-active: #0D9488;
+  --color-primary-light: #CCFBF1;
+  --color-primary-lighter: #F0FDFA;
+
+  /* Secondary Colors */
+  --color-secondary: #7C3AED;
+  --color-secondary-hover: #6D28D9;
+  --color-secondary-active: #5B21B6;
+  --color-secondary-light: #EDE9FE;
+
+  /* Functional Colors */
+  --color-success: #10B981;
+  --color-success-hover: #059669;
+  --color-success-light: #D1FAE5;
+
+  --color-warning: #FBBF24;
+  --color-warning-hover: #F59E0B;
+  --color-warning-light: #FEF3C7;
+
+  --color-danger: #F43F5E;
+  --color-danger-hover: #E11D48;
+  --color-danger-light: #FFE4E6;
+
+  --color-info: #06B6D4;
+  --color-info-hover: #0891B2;
+  --color-info-light: #CFFAFE;
+
+  /* Neutral Colors */
+  --color-background: #F7FFFD;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F0FDF9;
+  --color-surface-active: #CCFBF1;
+
+  --color-border: #99F6E4;
+  --color-border-hover: #5EEAD4;
+  --color-border-focus: #2DD4BF;
+
+  /* Text Colors */
+  --color-text-primary: #04282A;
+  --color-text-secondary: #254141;
+  --color-text-tertiary: #5F8A8A;
+  --color-text-disabled: #A7C4C4;
+  --color-text-inverse: #FFFFFF;
+  --color-text-on-primary: #04282A;
+
+  /* Overlay */
+  --color-overlay: rgb(4 40 42 / 0.5);
+
+  /* Focus Ring */
+  --color-focus-ring: rgb(45 212 191 / 0.5);
+}
+
+/* ============================================
+ * Theme: Slate Dark
+ * Dark, professional - Dashboard/Dev Tools
+ * ============================================ */
+[data-theme="slate-dark"] {
+  /* Primary Colors */
+  --color-primary: #60A5FA;
+  --color-primary-hover: #3B82F6;
+  --color-primary-active: #2563EB;
+  --color-primary-light: rgba(96, 165, 250, 0.2);
+  --color-primary-lighter: rgba(96, 165, 250, 0.1);
+
+  /* Secondary Colors */
+  --color-secondary: #93C5FD;
+  --color-secondary-hover: #60A5FA;
+  --color-secondary-active: #3B82F6;
+  --color-secondary-light: rgba(147, 197, 253, 0.2);
+
+  /* Functional Colors */
+  --color-success: #34D399;
+  --color-success-hover: #10B981;
+  --color-success-light: rgba(52, 211, 153, 0.2);
+
+  --color-warning: #FBBF24;
+  --color-warning-hover: #F59E0B;
+  --color-warning-light: rgba(251, 191, 36, 0.2);
+
+  --color-danger: #FB7185;
+  --color-danger-hover: #F43F5E;
+  --color-danger-light: rgba(251, 113, 133, 0.2);
+
+  --color-info: #38BDF8;
+  --color-info-hover: #0EA5E9;
+  --color-info-light: rgba(56, 189, 248, 0.2);
+
+  /* Neutral Colors */
+  --color-background: #0F172A;
+  --color-surface: #1E293B;
+  --color-surface-hover: #334155;
+  --color-surface-active: #475569;
+
+  --color-border: #334155;
+  --color-border-hover: #475569;
+  --color-border-focus: #60A5FA;
+
+  /* Text Colors */
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #94A3B8;
+  --color-text-tertiary: #64748B;
+  --color-text-disabled: #475569;
+  --color-text-inverse: #0F172A;
+  --color-text-on-primary: #0F172A;
+
+  /* Overlay */
+  --color-overlay: rgb(0 0 0 / 0.7);
+
+  /* Focus Ring */
+  --color-focus-ring: rgb(96 165 250 / 0.5);
+
+  /* Shadows for dark theme */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  --shadow-xl: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.6);
+}
+
+/* ============================================
+ * Global Animation Keyframes
+ * ============================================ */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ui-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes ui-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ui-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ui-bounce {
+  0%, 100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes ui-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-4px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+/* ============================================
+ * Utility Classes for Animations
+ * ============================================ */
+.ui-animate-fade-in {
+  animation: ui-fade-in var(--duration-normal) var(--ease-out);
+}
+
+.ui-animate-fade-out {
+  animation: ui-fade-out var(--duration-normal) var(--ease-in);
+}
+
+.ui-animate-scale-in {
+  animation: ui-scale-in var(--duration-normal) var(--ease-out);
+}
+
+.ui-animate-scale-out {
+  animation: ui-scale-out var(--duration-fast) var(--ease-in);
+}
+
+.ui-animate-slide-up {
+  animation: ui-slide-up var(--duration-normal) var(--ease-out);
+}
+
+.ui-animate-slide-down {
+  animation: ui-slide-down var(--duration-normal) var(--ease-out);
+}
+
+.ui-animate-spin {
+  animation: ui-spin 1s linear infinite;
+}
+
+.ui-animate-pulse {
+  animation: ui-pulse 2s var(--ease-in-out) infinite;
+}
+
+.ui-animate-bounce {
+  animation: ui-bounce 1s infinite;
+}
+
+.ui-animate-shake {
+  animation: ui-shake 0.5s var(--ease-in-out);
+}

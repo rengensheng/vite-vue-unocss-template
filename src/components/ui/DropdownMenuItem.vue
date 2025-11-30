@@ -1,61 +1,106 @@
-<template>
-  <HeadlessMenuItem v-slot="{ active }">
-    <button
-      :class="itemClasses(active)"
-      :disabled="disabled"
-      @click="handleClick"
-    >
-      <component v-if="icon" :is="icon" class="h-5 w-5" />
-      <span class="flex-1 text-left">{{ label }}</span>
-      <span v-if="shortcut" class="text-xs text-gray-400">{{ shortcut }}</span>
-    </button>
-  </HeadlessMenuItem>
-</template>
-
 <script setup lang="ts">
-import { type Component } from 'vue'
-import { MenuItem as HeadlessMenuItem } from '@headlessui/vue'
+import { MenuItem } from '@headlessui/vue'
 
 interface Props {
-  label: string
-  icon?: Component
-  shortcut?: string
   disabled?: boolean
-  variant?: 'default' | 'danger'
+  danger?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   disabled: false,
-  variant: 'default',
+  danger: false,
 })
 
-const emit = defineEmits<{
-  click: []
+defineEmits<{
+  click: [event: MouseEvent]
 }>()
-
-const handleClick = () => {
-  if (!props.disabled) {
-    emit('click')
-  }
-}
-
-const itemClasses = (active: boolean) => {
-  const base = [
-    'group flex w-full items-center gap-3',
-    'px-4 py-2 text-sm',
-    'transition-colors duration-150',
-  ]
-
-  const state = active
-    ? props.variant === 'danger'
-      ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400'
-      : 'bg-tech-50 dark:bg-tech-900/20 text-tech-900 dark:text-tech-100'
-    : props.variant === 'danger'
-      ? 'text-red-600 dark:text-red-400'
-      : 'text-gray-700 dark:text-gray-200'
-
-  const disabledClass = props.disabled ? 'opacity-50 cursor-not-allowed' : ''
-
-  return [...base, state, disabledClass].filter(Boolean).join(' ')
-}
 </script>
+
+<template>
+  <MenuItem v-slot="{ active, disabled: isDisabled }" :disabled="disabled">
+    <button
+      class="ui-dropdown-item"
+      :class="{
+        'ui-dropdown-item--active': active,
+        'ui-dropdown-item--disabled': isDisabled,
+        'ui-dropdown-item--danger': danger,
+      }"
+      :disabled="isDisabled"
+      @click="$emit('click', $event)"
+    >
+      <span v-if="$slots.icon" class="ui-dropdown-item__icon">
+        <slot name="icon" />
+      </span>
+      <span class="ui-dropdown-item__content">
+        <slot />
+      </span>
+      <span v-if="$slots.shortcut" class="ui-dropdown-item__shortcut">
+        <slot name="shortcut" />
+      </span>
+    </button>
+  </MenuItem>
+</template>
+
+<style>
+.ui-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  text-align: left;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.ui-dropdown-item--active {
+  background-color: var(--color-surface-hover);
+}
+
+.ui-dropdown-item--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-dropdown-item--danger {
+  color: var(--color-danger);
+}
+
+.ui-dropdown-item--danger.ui-dropdown-item--active {
+  background-color: var(--color-danger-light);
+}
+
+.ui-dropdown-item__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-text-secondary);
+}
+
+.ui-dropdown-item--danger .ui-dropdown-item__icon {
+  color: var(--color-danger);
+}
+
+.ui-dropdown-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-dropdown-item__shortcut {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  font-family: monospace;
+}
+</style>

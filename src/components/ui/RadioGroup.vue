@@ -1,132 +1,262 @@
-<template>
-  <HeadlessRadioGroup v-model="localValue">
-    <HeadlessLabel v-if="label" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-      {{ label }}
-    </HeadlessLabel>
-    <div :class="orientation === 'vertical' ? 'space-y-2' : 'flex gap-4'">
-      <HeadlessRadioGroupOption
-        v-for="option in options"
-        :key="getOptionValue(option)"
-        :value="getOptionValue(option)"
-        :disabled="disabled || getOptionDisabled(option)"
-        v-slot="{ checked }"
-      >
-        <div :class="radioClasses(checked, getOptionDisabled(option))">
-          <div :class="radioCircleClasses(checked)">
-            <div
-              v-show="checked"
-              class="h-2 w-2 rounded-full bg-white"
-              v-motion
-              :initial="{ scale: 0 }"
-              :enter="{ scale: 1 }"
-            />
-          </div>
-          <div class="ml-3">
-            <HeadlessLabel as="p" class="text-sm font-medium text-gray-900 dark:text-gray-100">
-              {{ getOptionLabel(option) }}
-            </HeadlessLabel>
-            <HeadlessDescription
-              v-if="getOptionDescription(option)"
-              as="p"
-              class="text-xs text-gray-500 dark:text-gray-400"
-            >
-              {{ getOptionDescription(option) }}
-            </HeadlessDescription>
-          </div>
-        </div>
-      </HeadlessRadioGroupOption>
-    </div>
-  </HeadlessRadioGroup>
-</template>
-
-<script setup lang="ts">
-import { computed } from 'vue'
+<script setup lang="ts" generic="T">
 import {
   RadioGroup as HeadlessRadioGroup,
-  RadioGroupOption as HeadlessRadioGroupOption,
-  RadioGroupLabel as HeadlessLabel,
-  RadioGroupDescription as HeadlessDescription,
+  RadioGroupLabel,
+  RadioGroupDescription,
+  RadioGroupOption,
 } from '@headlessui/vue'
+import type { Size, SelectOption } from './types'
 
-export interface RadioOption<T = any> {
-  label: string
-  value: T
+interface Props {
+  modelValue?: T
+  options: SelectOption<T>[]
+  label?: string
   description?: string
   disabled?: boolean
-}
-
-interface Props<T = any> {
-  modelValue?: T
-  options: RadioOption<T>[] | string[] | number[]
-  label?: string
-  disabled?: boolean
+  size?: Size
   orientation?: 'horizontal' | 'vertical'
+  variant?: 'default' | 'cards'
 }
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
+  size: 'md',
   orientation: 'vertical',
+  variant: 'default',
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: any]
+  'update:modelValue': [value: T]
+  change: [value: T]
 }>()
 
-const localValue = computed({
-  get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value),
-})
-
-const getOptionValue = (option: RadioOption | string | number) => {
-  return typeof option === 'object' ? option.value : option
-}
-
-const getOptionLabel = (option: RadioOption | string | number) => {
-  return typeof option === 'object' ? option.label : String(option)
-}
-
-const getOptionDescription = (option: RadioOption | string | number) => {
-  return typeof option === 'object' ? option.description : undefined
-}
-
-const getOptionDisabled = (option: RadioOption | string | number) => {
-  return typeof option === 'object' ? option.disabled : false
-}
-
-const radioClasses = (checked: boolean, disabled?: boolean) => {
-  const base = [
-    'relative flex items-start cursor-pointer rounded-lg px-4 py-3',
-    'transition-all duration-200',
-    'focus:outline-none',
-  ]
-
-  const state = checked
-    ? [
-        'bg-tech-50 dark:bg-tech-900/20',
-        'ring-1 ring-tech-500',
-      ]
-    : [
-        'bg-white dark:bg-gray-800',
-        'ring-1 ring-gray-300 dark:ring-gray-600',
-        'hover:bg-gray-50 dark:hover:bg-gray-700',
-      ]
-
-  const disabledClass = disabled ? 'opacity-50 cursor-not-allowed' : ''
-
-  return [...base, ...state, disabledClass].filter(Boolean).join(' ')
-}
-
-const radioCircleClasses = (checked: boolean) => {
-  const base = [
-    'flex h-5 w-5 items-center justify-center rounded-full',
-    'transition-all duration-200',
-    'border-2',
-  ]
-
-  const state = checked
-    ? 'border-tech-500 bg-gradient-to-r from-tech-500 to-primary-600'
-    : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
-
-  return [...base, state].join(' ')
+function handleChange(value: T) {
+  emit('update:modelValue', value)
+  emit('change', value)
 }
 </script>
+
+<template>
+  <HeadlessRadioGroup
+    :model-value="modelValue"
+    :disabled="disabled"
+    class="ui-radio-group"
+    :class="[
+      `ui-radio-group--${size}`,
+      `ui-radio-group--${orientation}`,
+      `ui-radio-group--${variant}`,
+      {
+        'ui-radio-group--disabled': disabled,
+      },
+    ]"
+    @update:model-value="handleChange"
+  >
+    <RadioGroupLabel v-if="label" class="ui-radio-group__label">
+      {{ label }}
+    </RadioGroupLabel>
+
+    <RadioGroupDescription v-if="description" class="ui-radio-group__description">
+      {{ description }}
+    </RadioGroupDescription>
+
+    <div class="ui-radio-group__options">
+      <RadioGroupOption
+        v-for="option in options"
+        :key="String(option.value)"
+        v-slot="{ checked, active }"
+        :value="option.value"
+        :disabled="option.disabled"
+        as="template"
+      >
+        <div
+          class="ui-radio-option"
+          :class="{
+            'ui-radio-option--checked': checked,
+            'ui-radio-option--active': active,
+            'ui-radio-option--disabled': option.disabled,
+          }"
+        >
+          <span class="ui-radio-option__indicator">
+            <span v-if="checked" class="ui-radio-option__dot" />
+          </span>
+
+          <span class="ui-radio-option__content">
+            <span class="ui-radio-option__label">
+              <slot name="option" :option="option" :checked="checked">
+                {{ option.label }}
+              </slot>
+            </span>
+            <span v-if="option.description" class="ui-radio-option__description">
+              {{ option.description }}
+            </span>
+          </span>
+        </div>
+      </RadioGroupOption>
+    </div>
+  </HeadlessRadioGroup>
+</template>
+
+<style>
+.ui-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-radio-group--disabled {
+  opacity: 0.5;
+}
+
+.ui-radio-group__label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+}
+
+.ui-radio-group__description {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: calc(var(--space-1) * -1);
+}
+
+.ui-radio-group__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-radio-group--horizontal .ui-radio-group__options {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* Default variant */
+.ui-radio-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.ui-radio-option--disabled {
+  cursor: not-allowed;
+}
+
+.ui-radio-option__indicator {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ui-radio-option:hover:not(.ui-radio-option--disabled) .ui-radio-option__indicator {
+  border-color: var(--color-border-hover);
+}
+
+.ui-radio-option--active .ui-radio-option__indicator {
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.ui-radio-option--checked .ui-radio-option__indicator {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+}
+
+.ui-radio-option__dot {
+  background-color: var(--color-text-on-primary);
+  border-radius: var(--radius-full);
+  animation: ui-scale-in var(--duration-fast) var(--ease-bounce);
+}
+
+/* Sizes */
+.ui-radio-group--sm .ui-radio-option__indicator {
+  width: 16px;
+  height: 16px;
+}
+
+.ui-radio-group--sm .ui-radio-option__dot {
+  width: 6px;
+  height: 6px;
+}
+
+.ui-radio-group--md .ui-radio-option__indicator {
+  width: 20px;
+  height: 20px;
+}
+
+.ui-radio-group--md .ui-radio-option__dot {
+  width: 8px;
+  height: 8px;
+}
+
+.ui-radio-group--lg .ui-radio-option__indicator {
+  width: 24px;
+  height: 24px;
+}
+
+.ui-radio-group--lg .ui-radio-option__dot {
+  width: 10px;
+  height: 10px;
+}
+
+.ui-radio-option__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: 1px;
+}
+
+.ui-radio-option__label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+  line-height: var(--leading-snug);
+}
+
+.ui-radio-group--sm .ui-radio-option__label {
+  font-size: var(--text-xs);
+}
+
+.ui-radio-group--lg .ui-radio-option__label {
+  font-size: var(--text-base);
+}
+
+.ui-radio-option__description {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Cards variant */
+.ui-radio-group--cards .ui-radio-option {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ui-radio-group--cards .ui-radio-option:hover:not(.ui-radio-option--disabled) {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-surface-hover);
+}
+
+.ui-radio-group--cards .ui-radio-option--active {
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.ui-radio-group--cards .ui-radio-option--checked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-lighter);
+}
+</style>

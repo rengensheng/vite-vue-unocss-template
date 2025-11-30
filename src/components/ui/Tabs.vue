@@ -1,131 +1,250 @@
-<template>
-  <HeadlessTabGroup :selectedIndex="selectedIndex" @change="handleChange">
-    <HeadlessTabList :class="tabListClasses">
-      <HeadlessTab
-        v-for="(tab, index) in tabs"
-        :key="index"
-        v-slot="{ selected }"
-        :disabled="tab.disabled"
-      >
-        <button :class="tabClasses(selected, tab.disabled)">
-          <component v-if="tab.icon" :is="tab.icon" class="h-5 w-5" />
-          {{ tab.label }}
-        </button>
-      </HeadlessTab>
-    </HeadlessTabList>
-
-    <HeadlessTabPanels :class="panelsClasses">
-      <HeadlessTabPanel
-        v-for="(tab, index) in tabs"
-        :key="index"
-        :class="panelClasses"
-      >
-        <slot :name="`panel-${index}`" />
-      </HeadlessTabPanel>
-    </HeadlessTabPanels>
-  </HeadlessTabGroup>
-</template>
-
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
-import {
-  TabGroup as HeadlessTabGroup,
-  TabList as HeadlessTabList,
-  Tab as HeadlessTab,
-  TabPanels as HeadlessTabPanels,
-  TabPanel as HeadlessTabPanel,
-} from '@headlessui/vue'
-
-export interface TabItem {
-  label: string
-  icon?: Component
-  disabled?: boolean
-}
+import { computed, ref, watch, onMounted, nextTick } from 'vue'
+import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue'
+import type { TabItem } from './types'
 
 interface Props {
   tabs: TabItem[]
-  modelValue?: number
-  variant?: 'pills' | 'underline'
+  modelValue?: string
+  variant?: 'line' | 'pills' | 'enclosed'
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: 0,
-  variant: 'pills',
+  variant: 'line',
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: number]
+  'update:modelValue': [value: string]
+  change: [tab: TabItem]
 }>()
 
+const tabListRef = ref<HTMLElement | null>(null)
+const indicatorStyle = ref<Record<string, string>>({})
+
 const selectedIndex = computed({
-  get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value),
+  get() {
+    if (!props.modelValue) return 0
+    const index = props.tabs.findIndex((tab) => tab.id === props.modelValue)
+    return index >= 0 ? index : 0
+  },
+  set(index: number) {
+    const tab = props.tabs[index]
+    if (tab && !tab.disabled) {
+      emit('update:modelValue', tab.id)
+      emit('change', tab)
+    }
+  },
 })
 
-const handleChange = (index: number) => {
+function updateIndicator() {
+  if (props.variant !== 'line') return
+
+  nextTick(() => {
+    const tabList = tabListRef.value
+    if (!tabList) return
+
+    const activeTab = tabList.querySelector('[data-headlessui-state~="selected"]') as HTMLElement
+    if (!activeTab) return
+
+    indicatorStyle.value = {
+      width: `${activeTab.offsetWidth}px`,
+      transform: `translateX(${activeTab.offsetLeft}px)`,
+    }
+  })
+}
+
+watch(selectedIndex, updateIndicator)
+onMounted(updateIndicator)
+
+function handleChange(index: number) {
   selectedIndex.value = index
+  updateIndicator()
 }
-
-const tabListClasses = computed(() => {
-  const base = ['flex']
-
-  const variants = {
-    pills: 'gap-2 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg',
-    underline: 'gap-6 border-b-2 border-gray-200 dark:border-gray-700',
-  }
-
-  return [
-    ...base,
-    variants[props.variant],
-  ].join(' ')
-})
-
-const tabClasses = (selected: boolean, disabled?: boolean) => {
-  const base = [
-    'flex items-center gap-2',
-    'px-4 py-2.5 text-sm font-medium',
-    'transition-all duration-200',
-    'focus:outline-none',
-  ]
-
-  const variants = {
-    pills: selected
-      ? [
-          'bg-white dark:bg-gray-700',
-          'text-tech-600 dark:text-tech-400',
-          'shadow-sm',
-          'rounded-md',
-        ]
-      : [
-          'text-gray-600 dark:text-gray-400',
-          'hover:text-gray-900 dark:hover:text-gray-200',
-        ],
-    underline: selected
-      ? [
-          'text-tech-600 dark:text-tech-400',
-          'border-b-2 border-tech-500',
-          '-mb-[2px]',
-        ]
-      : [
-          'text-gray-600 dark:text-gray-400',
-          'hover:text-gray-900 dark:hover:text-gray-200',
-          'border-b-2 border-transparent',
-        ],
-  }
-
-  const disabledClass = disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-
-  return [
-    ...base,
-    ...variants[props.variant],
-    disabledClass,
-  ].filter(Boolean).join(' ')
-}
-
-const panelsClasses = 'mt-4'
-
-const panelClasses = [
-  'rounded-lg',
-  'focus:outline-none',
-].join(' ')
 </script>
+
+<template>
+  <TabGroup :selected-index="selectedIndex" @change="handleChange">
+    <div class="ui-tabs" :class="`ui-tabs--${variant}`">
+      <TabList ref="tabListRef" class="ui-tabs__list">
+        <Tab
+          v-for="tab in tabs"
+          :key="tab.id"
+          v-slot="{ selected }"
+          :disabled="tab.disabled"
+          as="template"
+        >
+          <button
+            class="ui-tabs__tab"
+            :class="{
+              'ui-tabs__tab--selected': selected,
+              'ui-tabs__tab--disabled': tab.disabled,
+            }"
+          >
+            <slot name="tab" :tab="tab" :selected="selected">
+              {{ tab.label }}
+            </slot>
+          </button>
+        </Tab>
+
+        <span
+          v-if="variant === 'line'"
+          class="ui-tabs__indicator"
+          :style="indicatorStyle"
+        />
+      </TabList>
+
+      <TabPanels class="ui-tabs__panels">
+        <TabPanel
+          v-for="tab in tabs"
+          :key="tab.id"
+          v-slot="{ selected }"
+          class="ui-tabs__panel"
+        >
+          <Transition
+            enter-active-class="ui-tabs__panel--enter"
+            enter-from-class="ui-tabs__panel--enter-from"
+            enter-to-class="ui-tabs__panel--enter-to"
+          >
+            <div v-if="selected">
+              <slot :name="tab.id" :tab="tab" />
+            </div>
+          </Transition>
+        </TabPanel>
+      </TabPanels>
+    </div>
+  </TabGroup>
+</template>
+
+<style>
+.ui-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-tabs__list {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.ui-tabs__tab {
+  position: relative;
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+  outline: none;
+}
+
+.ui-tabs__tab:hover:not(.ui-tabs__tab--disabled) {
+  color: var(--color-text-primary);
+}
+
+.ui-tabs__tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+  border-radius: var(--radius-md);
+}
+
+.ui-tabs__tab--selected {
+  color: var(--color-primary);
+}
+
+.ui-tabs__tab--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Line variant */
+.ui-tabs--line .ui-tabs__list {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-tabs--line .ui-tabs__tab {
+  padding-bottom: var(--space-3);
+  margin-bottom: -1px;
+}
+
+.ui-tabs__indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--color-primary);
+  transition:
+    width var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out);
+}
+
+/* Pills variant */
+.ui-tabs--pills .ui-tabs__list {
+  background-color: var(--color-surface-hover);
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+}
+
+.ui-tabs--pills .ui-tabs__tab {
+  border-radius: var(--radius-md);
+}
+
+.ui-tabs--pills .ui-tabs__tab--selected {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Enclosed variant */
+.ui-tabs--enclosed .ui-tabs__list {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-tabs--enclosed .ui-tabs__tab {
+  border: 1px solid transparent;
+  border-bottom: none;
+  margin-bottom: -1px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.ui-tabs--enclosed .ui-tabs__tab--selected {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+/* Panels */
+.ui-tabs__panels {
+  margin-top: var(--space-4);
+}
+
+.ui-tabs__panel {
+  outline: none;
+}
+
+.ui-tabs__panel:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+  border-radius: var(--radius-md);
+}
+
+/* Panel animation */
+.ui-tabs__panel--enter {
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out);
+}
+
+.ui-tabs__panel--enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.ui-tabs__panel--enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>

@@ -1,74 +1,138 @@
+<script setup lang="ts">
+import {
+  Disclosure as HeadlessDisclosure,
+  DisclosureButton,
+  DisclosurePanel,
+} from '@headlessui/vue'
+
+interface Props {
+  defaultOpen?: boolean
+}
+
+withDefaults(defineProps<Props>(), {
+  defaultOpen: false,
+})
+</script>
+
 <template>
-  <HeadlessDisclosure v-slot="{ open }">
-    <HeadlessDisclosureButton :class="buttonClasses">
+  <HeadlessDisclosure v-slot="{ open }" :default-open="defaultOpen" as="div" class="ui-disclosure">
+    <DisclosureButton class="ui-disclosure__button">
       <slot name="trigger" :open="open">
-        <span class="font-medium">{{ title }}</span>
-        <ChevronDown
-          :class="[
-            'h-5 w-5 text-gray-500 dark:text-gray-400 transition-transform duration-200',
-            open ? 'rotate-180' : '',
-          ]"
-        />
+        <span class="ui-disclosure__title">
+          <slot name="title" />
+        </span>
+        <svg
+          class="ui-disclosure__icon"
+          :class="{ 'ui-disclosure__icon--open': open }"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </slot>
-    </HeadlessDisclosureButton>
-    <transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0 -translate-y-1"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-1"
+    </DisclosureButton>
+
+    <Transition
+      enter-active-class="ui-disclosure__panel--enter"
+      enter-from-class="ui-disclosure__panel--enter-from"
+      enter-to-class="ui-disclosure__panel--enter-to"
+      leave-active-class="ui-disclosure__panel--leave"
+      leave-from-class="ui-disclosure__panel--leave-from"
+      leave-to-class="ui-disclosure__panel--leave-to"
     >
-      <HeadlessDisclosurePanel :class="panelClasses">
-        <slot />
-      </HeadlessDisclosurePanel>
-    </transition>
+      <DisclosurePanel class="ui-disclosure__panel">
+        <slot :open="open" />
+      </DisclosurePanel>
+    </Transition>
   </HeadlessDisclosure>
 </template>
 
-<script setup lang="ts">
-import { computed } from 'vue'
-import {
-  Disclosure as HeadlessDisclosure,
-  DisclosureButton as HeadlessDisclosureButton,
-  DisclosurePanel as HeadlessDisclosurePanel,
-} from '@headlessui/vue'
-import { ChevronDown } from 'lucide-vue-next'
-
-interface Props {
-  title?: string
-  variant?: 'default' | 'bordered'
+<style>
+.ui-disclosure {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  overflow: hidden;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  variant: 'default',
-})
+.ui-disclosure + .ui-disclosure {
+  margin-top: var(--space-2);
+}
 
-const buttonClasses = computed(() => {
-  const base = [
-    'flex w-full items-center justify-between',
-    'px-4 py-3',
-    'text-left text-gray-900 dark:text-gray-100',
-    'hover:bg-gray-50 dark:hover:bg-gray-800',
-    'focus:outline-none focus:ring-1 focus:ring-tech-500',
-    'transition-all duration-200',
-  ]
+.ui-disclosure__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-4);
+  border: none;
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
 
-  const variants = {
-    default: 'rounded-lg',
-    bordered: 'rounded-lg border-2 border-gray-300 dark:border-gray-600',
-  }
+.ui-disclosure__button:hover {
+  background-color: var(--color-surface-hover);
+}
 
-  return [
-    ...base,
-    variants[props.variant],
-  ].join(' ')
-})
+.ui-disclosure__button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
 
-const panelClasses = computed(() => {
-  return [
-    'px-4 py-3',
-    'text-sm text-gray-600 dark:text-gray-400',
-  ].join(' ')
-})
-</script>
+.ui-disclosure__title {
+  flex: 1;
+}
+
+.ui-disclosure__icon {
+  flex-shrink: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-text-tertiary);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.ui-disclosure__icon--open {
+  transform: rotate(180deg);
+}
+
+.ui-disclosure__panel {
+  padding: 0 var(--space-4) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  overflow: hidden;
+}
+
+/* Animation */
+.ui-disclosure__panel--enter {
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    max-height var(--duration-normal) var(--ease-out);
+}
+
+.ui-disclosure__panel--leave {
+  transition:
+    opacity var(--duration-fast) var(--ease-in),
+    max-height var(--duration-fast) var(--ease-in);
+}
+
+.ui-disclosure__panel--enter-from,
+.ui-disclosure__panel--leave-to {
+  opacity: 0;
+  max-height: 0;
+}
+
+.ui-disclosure__panel--enter-to,
+.ui-disclosure__panel--leave-from {
+  opacity: 1;
+  max-height: 500px;
+}
+</style>

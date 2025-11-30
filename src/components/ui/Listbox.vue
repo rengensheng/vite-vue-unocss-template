@@ -1,160 +1,330 @@
-<template>
-  <HeadlessListbox v-model="localValue" :disabled="disabled">
-    <div class="relative">
-      <HeadlessLabel v-if="label" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-        {{ label }}
-        <span v-if="required" class="text-red-500 ml-1">*</span>
-      </HeadlessLabel>
-      <HeadlessListboxButton :class="buttonClasses">
-        <span v-if="localValue" class="block truncate text-gray-900 dark:text-gray-100">{{ getDisplayValue() }}</span>
-        <span v-else class="block truncate text-gray-400 dark:text-gray-500">{{ placeholder }}</span>
-        <ChevronDown class="h-5 w-5 text-gray-400 dark:text-gray-500 transition-transform ui-open:rotate-180" aria-hidden="true" />
-      </HeadlessListboxButton>
-
-      <transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100 scale-100"
-        leave-to-class="opacity-0 scale-95"
-      >
-        <HeadlessListboxOptions :class="optionsClasses">
-          <HeadlessListboxOption
-            v-for="option in options"
-            :key="getOptionValue(option)"
-            v-slot="{ active, selected }"
-            :value="getOptionValue(option)"
-            :disabled="getOptionDisabled(option)"
-          >
-            <li :class="optionClasses(active, selected, getOptionDisabled(option))">
-              <span :class="selected ? 'font-semibold' : 'font-normal'">
-                {{ getOptionLabel(option) }}
-              </span>
-              <Check v-show="selected" class="h-5 w-5 text-tech-600 dark:text-tech-400" aria-hidden="true" />
-            </li>
-          </HeadlessListboxOption>
-        </HeadlessListboxOptions>
-      </transition>
-    </div>
-  </HeadlessListbox>
-</template>
-
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 import { computed } from 'vue'
 import {
   Listbox as HeadlessListbox,
-  ListboxButton as HeadlessListboxButton,
-  ListboxOptions as HeadlessListboxOptions,
-  ListboxOption as HeadlessListboxOption,
-  ListboxLabel as HeadlessLabel,
+  ListboxButton,
+  ListboxOptions,
+  ListboxOption,
+  ListboxLabel,
 } from '@headlessui/vue'
-import { Check, ChevronDown } from 'lucide-vue-next'
-import type { Size } from './types'
+import type { Size, SelectOption } from './types'
 
-export interface SelectOption<T = any> {
-  label: string
-  value: T
-  disabled?: boolean
-}
-
-interface Props<T = any> {
+interface Props {
   modelValue?: T
-  options: SelectOption<T>[] | string[] | number[]
+  options: SelectOption<T>[]
   label?: string
   placeholder?: string
-  size?: Size
   disabled?: boolean
-  required?: boolean
+  size?: Size
   error?: string
+  hint?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   placeholder: 'Select an option',
-  size: 'md',
   disabled: false,
-  required: false,
+  size: 'md',
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: any]
+  'update:modelValue': [value: T]
+  change: [value: T]
 }>()
 
-const localValue = computed({
-  get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value),
+const selectedOption = computed(() => {
+  return props.options.find((opt) => opt.value === props.modelValue)
 })
 
-const getOptionValue = (option: SelectOption | string | number) => {
-  return typeof option === 'object' ? option.value : option
-}
-
-const getOptionLabel = (option: SelectOption | string | number) => {
-  return typeof option === 'object' ? option.label : String(option)
-}
-
-const getOptionDisabled = (option: SelectOption | string | number) => {
-  return typeof option === 'object' ? option.disabled : false
-}
-
-const getDisplayValue = () => {
-  const option = props.options.find(opt => getOptionValue(opt) === localValue.value)
-  return option ? getOptionLabel(option) : ''
-}
-
-const sizes = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-5 py-3 text-lg',
-}
-
-const buttonClasses = computed(() => {
-  const base = [
-    'relative w-full cursor-pointer rounded-lg',
-    'border-2 bg-white dark:bg-gray-800',
-    'text-left transition-all duration-200',
-    'focus:outline-none focus:ring-1 focus:ring-tech-500 focus:ring-offset-1',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
-    'flex items-center justify-between',
-  ]
-
-  const state = props.error
-    ? 'border-red-300 dark:border-red-700'
-    : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
-
-  return [
-    ...base,
-    sizes[props.size],
-    state,
-  ].join(' ')
-})
-
-const optionsClasses = computed(() => {
-  return [
-    'absolute z-10 mt-1 w-full',
-    'bg-white dark:bg-gray-800',
-    'border-2 border-gray-200 dark:border-gray-700',
-    'rounded-lg shadow-lg',
-    'max-h-60 overflow-auto',
-    'py-1',
-    'focus:outline-none',
-  ].join(' ')
-})
-
-const optionClasses = (active: boolean, selected: boolean, disabled?: boolean) => {
-  const base = [
-    'relative cursor-pointer select-none',
-    'px-4 py-2',
-    'flex items-center justify-between',
-    'transition-colors duration-150',
-  ]
-
-  const state = active
-    ? 'bg-tech-50 dark:bg-tech-900/20 text-tech-900 dark:text-tech-100'
-    : 'text-gray-900 dark:text-gray-100'
-
-  const disabledClass = disabled ? 'opacity-50 cursor-not-allowed' : ''
-
-  return [...base, state, disabledClass].filter(Boolean).join(' ')
+function handleChange(value: T) {
+  emit('update:modelValue', value)
+  emit('change', value)
 }
 </script>
+
+<template>
+  <HeadlessListbox
+    :model-value="modelValue"
+    :disabled="disabled"
+    as="div"
+    class="ui-listbox"
+    :class="[
+      `ui-listbox--${size}`,
+      {
+        'ui-listbox--disabled': disabled,
+        'ui-listbox--error': error,
+      },
+    ]"
+    @update:model-value="handleChange"
+  >
+    <ListboxLabel v-if="label" class="ui-listbox__label">
+      {{ label }}
+    </ListboxLabel>
+
+    <div class="ui-listbox__container">
+      <ListboxButton v-slot="{ open }" class="ui-listbox__button">
+        <span class="ui-listbox__value" :class="{ 'ui-listbox__value--placeholder': !selectedOption }">
+          <slot name="selected" :option="selectedOption">
+            {{ selectedOption?.label || placeholder }}
+          </slot>
+        </span>
+        <svg
+          class="ui-listbox__icon"
+          :class="{ 'ui-listbox__icon--open': open }"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M8 9l4-4 4 4M8 15l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </ListboxButton>
+
+      <Transition
+        leave-active-class="ui-listbox__options--leave"
+        leave-from-class="ui-listbox__options--leave-from"
+        leave-to-class="ui-listbox__options--leave-to"
+      >
+        <ListboxOptions class="ui-listbox__options">
+          <ListboxOption
+            v-for="option in options"
+            :key="String(option.value)"
+            v-slot="{ active, selected }"
+            :value="option.value"
+            :disabled="option.disabled"
+            as="template"
+          >
+            <li
+              class="ui-listbox__option"
+              :class="{
+                'ui-listbox__option--active': active,
+                'ui-listbox__option--selected': selected,
+                'ui-listbox__option--disabled': option.disabled,
+              }"
+            >
+              <span class="ui-listbox__option-content">
+                <slot name="option" :option="option" :active="active" :selected="selected">
+                  <span class="ui-listbox__option-label">{{ option.label }}</span>
+                  <span v-if="option.description" class="ui-listbox__option-description">
+                    {{ option.description }}
+                  </span>
+                </slot>
+              </span>
+
+              <svg
+                v-if="selected"
+                class="ui-listbox__check"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </li>
+          </ListboxOption>
+        </ListboxOptions>
+      </Transition>
+    </div>
+
+    <p v-if="error" class="ui-listbox__error">{{ error }}</p>
+    <p v-else-if="hint" class="ui-listbox__hint">{{ hint }}</p>
+  </HeadlessListbox>
+</template>
+
+<style>
+.ui-listbox {
+  position: relative;
+  width: 100%;
+}
+
+.ui-listbox--disabled {
+  opacity: 0.5;
+}
+
+.ui-listbox__label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.ui-listbox__container {
+  position: relative;
+}
+
+.ui-listbox__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 var(--space-3);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ui-listbox__button:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+
+.ui-listbox__button:focus-visible {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.ui-listbox--error .ui-listbox__button {
+  border-color: var(--color-danger);
+}
+
+.ui-listbox--disabled .ui-listbox__button {
+  cursor: not-allowed;
+  background-color: var(--color-surface-hover);
+}
+
+/* Sizes */
+.ui-listbox--sm .ui-listbox__button {
+  height: var(--input-height-sm);
+  font-size: var(--text-sm);
+}
+
+.ui-listbox--md .ui-listbox__button {
+  height: var(--input-height-md);
+  font-size: var(--text-sm);
+}
+
+.ui-listbox--lg .ui-listbox__button {
+  height: var(--input-height-lg);
+  font-size: var(--text-base);
+}
+
+.ui-listbox__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-listbox__value--placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.ui-listbox__icon {
+  flex-shrink: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-text-tertiary);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.ui-listbox__icon--open {
+  transform: rotate(180deg);
+}
+
+/* Options */
+.ui-listbox__options {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+  outline: none;
+  animation: ui-slide-up var(--duration-fast) var(--ease-out);
+}
+
+.ui-listbox__options--leave {
+  transition:
+    opacity var(--duration-fast) var(--ease-in),
+    transform var(--duration-fast) var(--ease-in);
+}
+
+.ui-listbox__options--leave-from {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ui-listbox__options--leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.ui-listbox__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-listbox__option--active {
+  background-color: var(--color-surface-hover);
+}
+
+.ui-listbox__option--selected {
+  background-color: var(--color-primary-lighter);
+}
+
+.ui-listbox__option--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-listbox__option-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-listbox__option-label {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.ui-listbox__option-description {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+
+.ui-listbox__check {
+  flex-shrink: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-primary);
+}
+
+/* Hint & Error */
+.ui-listbox__hint,
+.ui-listbox__error {
+  font-size: var(--text-xs);
+  margin-top: var(--space-1);
+}
+
+.ui-listbox__hint {
+  color: var(--color-text-tertiary);
+}
+
+.ui-listbox__error {
+  color: var(--color-danger);
+}
+</style>

@@ -1,175 +1,374 @@
-<template>
-  <HeadlessCombobox v-model="localValue" :disabled="disabled">
-    <div class="relative">
-      <HeadlessLabel v-if="label" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-        {{ label }}
-        <span v-if="required" class="text-red-500 ml-1">*</span>
-      </HeadlessLabel>
-      <div class="relative">
-        <HeadlessComboboxInput
-          :class="inputClasses"
-          :placeholder="placeholder"
-          :display-value="(option: any) => getDisplayValue(option)"
-          @change="query = $event.target.value"
-        />
-        <HeadlessComboboxButton class="absolute inset-y-0 right-0 flex items-center pr-3">
-          <ChevronDown class="h-5 w-5 text-gray-400 dark:text-gray-500 transition-transform ui-open:rotate-180" aria-hidden="true" />
-        </HeadlessComboboxButton>
-      </div>
-
-      <transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100 scale-100"
-        leave-to-class="opacity-0 scale-95"
-      >
-        <HeadlessComboboxOptions :class="optionsClasses">
-          <div v-if="filteredOptions.length === 0" class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
-            No results found.
-          </div>
-          <HeadlessComboboxOption
-            v-for="option in filteredOptions"
-            :key="getOptionValue(option)"
-            v-slot="{ active, selected }"
-            :value="option"
-            :disabled="getOptionDisabled(option)"
-          >
-            <li :class="optionClasses(active, selected, getOptionDisabled(option))">
-              <span :class="selected ? 'font-semibold' : 'font-normal'">
-                {{ getOptionLabel(option) }}
-              </span>
-              <Check v-show="selected" class="h-5 w-5 text-tech-600 dark:text-tech-400" aria-hidden="true" />
-            </li>
-          </HeadlessComboboxOption>
-        </HeadlessComboboxOptions>
-      </transition>
-    </div>
-  </HeadlessCombobox>
-</template>
-
-<script setup lang="ts">
-import { computed, ref } from 'vue'
+<script setup lang="ts" generic="T">
+import { ref, computed } from 'vue'
 import {
   Combobox as HeadlessCombobox,
-  ComboboxInput as HeadlessComboboxInput,
-  ComboboxButton as HeadlessComboboxButton,
-  ComboboxOptions as HeadlessComboboxOptions,
-  ComboboxOption as HeadlessComboboxOption,
-  ComboboxLabel as HeadlessLabel,
+  ComboboxInput,
+  ComboboxButton,
+  ComboboxOptions,
+  ComboboxOption,
+  ComboboxLabel,
 } from '@headlessui/vue'
-import { Check, ChevronDown } from 'lucide-vue-next'
-import type { SelectOption } from './Listbox.vue'
-import type { Size } from './types'
+import type { Size, SelectOption } from './types'
 
-interface Props<T = any> {
+interface Props {
   modelValue?: T
-  options: SelectOption<T>[] | string[] | number[]
+  options: SelectOption<T>[]
   label?: string
   placeholder?: string
-  size?: Size
   disabled?: boolean
-  required?: boolean
+  size?: Size
+  error?: string
+  hint?: string
+  displayValue?: (option: SelectOption<T>) => string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   placeholder: 'Search...',
-  size: 'md',
   disabled: false,
-  required: false,
+  size: 'md',
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: any]
+  'update:modelValue': [value: T]
+  change: [value: T]
 }>()
 
 const query = ref('')
-
-const localValue = computed({
-  get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value),
-})
-
-const getOptionValue = (option: SelectOption | string | number) => {
-  return typeof option === 'object' ? option.value : option
-}
-
-const getOptionLabel = (option: SelectOption | string | number) => {
-  return typeof option === 'object' ? option.label : String(option)
-}
-
-const getOptionDisabled = (option: SelectOption | string | number) => {
-  return typeof option === 'object' ? option.disabled : false
-}
-
-const getDisplayValue = (option: any) => {
-  if (!option) return ''
-  return getOptionLabel(option)
-}
 
 const filteredOptions = computed(() => {
   if (query.value === '') {
     return props.options
   }
 
-  return props.options.filter((option) => {
-    const label = getOptionLabel(option).toLowerCase()
-    return label.includes(query.value.toLowerCase())
-  })
+  return props.options.filter((option) =>
+    option.label.toLowerCase().includes(query.value.toLowerCase())
+  )
 })
 
-const sizes = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-5 py-3 text-lg',
+const selectedOption = computed(() => {
+  return props.options.find((opt) => opt.value === props.modelValue)
+})
+
+function getDisplayValue(option: SelectOption<T> | undefined): string {
+  if (!option) return ''
+  if (props.displayValue) return props.displayValue(option)
+  return option.label
 }
 
-const inputClasses = computed(() => {
-  const base = [
-    'w-full pr-10',
-    'border-2 rounded-lg',
-    'bg-white dark:bg-gray-800',
-    'text-gray-900 dark:text-gray-100',
-    'transition-all duration-200',
-    'focus:outline-none focus:ring-1 focus:ring-tech-500 focus:ring-offset-1',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
-    'placeholder:text-gray-400 dark:placeholder:text-gray-500',
-  ]
-
-  return [
-    ...base,
-    sizes[props.size],
-    'border-gray-300 dark:border-gray-600',
-  ].join(' ')
-})
-
-const optionsClasses = computed(() => {
-  return [
-    'absolute z-10 mt-1 w-full',
-    'bg-white dark:bg-gray-800',
-    'border-2 border-gray-200 dark:border-gray-700',
-    'rounded-lg shadow-lg',
-    'max-h-60 overflow-auto',
-    'py-1',
-    'focus:outline-none',
-  ].join(' ')
-})
-
-const optionClasses = (active: boolean, selected: boolean, disabled?: boolean) => {
-  const base = [
-    'relative cursor-pointer select-none',
-    'px-4 py-2',
-    'flex items-center justify-between',
-    'transition-colors duration-150',
-  ]
-
-  const state = active
-    ? 'bg-tech-50 dark:bg-tech-900/20 text-tech-900 dark:text-tech-100'
-    : 'text-gray-900 dark:text-gray-100'
-
-  const disabledClass = disabled ? 'opacity-50 cursor-not-allowed' : ''
-
-  return [...base, state, disabledClass].filter(Boolean).join(' ')
+function handleChange(value: T) {
+  emit('update:modelValue', value)
+  emit('change', value)
 }
 </script>
+
+<template>
+  <HeadlessCombobox
+    :model-value="modelValue"
+    :disabled="disabled"
+    as="div"
+    class="ui-combobox"
+    :class="[
+      `ui-combobox--${size}`,
+      {
+        'ui-combobox--disabled': disabled,
+        'ui-combobox--error': error,
+      },
+    ]"
+    @update:model-value="handleChange"
+  >
+    <ComboboxLabel v-if="label" class="ui-combobox__label">
+      {{ label }}
+    </ComboboxLabel>
+
+    <div class="ui-combobox__container">
+      <ComboboxInput
+        class="ui-combobox__input"
+        :placeholder="placeholder"
+        :display-value="() => getDisplayValue(selectedOption)"
+        @change="query = $event.target.value"
+      />
+
+      <ComboboxButton class="ui-combobox__button">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M8 9l4-4 4 4M8 15l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </ComboboxButton>
+    </div>
+
+    <Transition
+      leave-active-class="ui-combobox__options--leave"
+      leave-from-class="ui-combobox__options--leave-from"
+      leave-to-class="ui-combobox__options--leave-to"
+    >
+      <ComboboxOptions class="ui-combobox__options">
+        <div v-if="filteredOptions.length === 0 && query !== ''" class="ui-combobox__empty">
+          No results found.
+        </div>
+
+        <ComboboxOption
+          v-for="option in filteredOptions"
+          :key="String(option.value)"
+          v-slot="{ active, selected }"
+          :value="option.value"
+          :disabled="option.disabled"
+          as="template"
+        >
+          <li
+            class="ui-combobox__option"
+            :class="{
+              'ui-combobox__option--active': active,
+              'ui-combobox__option--selected': selected,
+              'ui-combobox__option--disabled': option.disabled,
+            }"
+          >
+            <span class="ui-combobox__option-content">
+              <slot name="option" :option="option" :active="active" :selected="selected">
+                <span class="ui-combobox__option-label">{{ option.label }}</span>
+                <span v-if="option.description" class="ui-combobox__option-description">
+                  {{ option.description }}
+                </span>
+              </slot>
+            </span>
+
+            <svg
+              v-if="selected"
+              class="ui-combobox__check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </li>
+        </ComboboxOption>
+      </ComboboxOptions>
+    </Transition>
+
+    <p v-if="error" class="ui-combobox__error">{{ error }}</p>
+    <p v-else-if="hint" class="ui-combobox__hint">{{ hint }}</p>
+  </HeadlessCombobox>
+</template>
+
+<style>
+.ui-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.ui-combobox--disabled {
+  opacity: 0.5;
+}
+
+.ui-combobox__label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.ui-combobox__container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ui-combobox__container:hover:not(.ui-combobox--disabled .ui-combobox__container) {
+  border-color: var(--color-border-hover);
+}
+
+.ui-combobox__container:focus-within {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.ui-combobox--error .ui-combobox__container {
+  border-color: var(--color-danger);
+}
+
+.ui-combobox--disabled .ui-combobox__container {
+  background-color: var(--color-surface-hover);
+}
+
+.ui-combobox__input {
+  flex: 1;
+  width: 100%;
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  outline: none;
+}
+
+.ui-combobox__input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.ui-combobox__input:disabled {
+  cursor: not-allowed;
+}
+
+/* Sizes */
+.ui-combobox--sm .ui-combobox__container {
+  height: var(--input-height-sm);
+}
+
+.ui-combobox--sm .ui-combobox__input {
+  font-size: var(--text-sm);
+}
+
+.ui-combobox--md .ui-combobox__container {
+  height: var(--input-height-md);
+}
+
+.ui-combobox--md .ui-combobox__input {
+  font-size: var(--text-sm);
+}
+
+.ui-combobox--lg .ui-combobox__container {
+  height: var(--input-height-lg);
+}
+
+.ui-combobox--lg .ui-combobox__input {
+  font-size: var(--text-base);
+}
+
+.ui-combobox__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.ui-combobox__button:hover {
+  color: var(--color-text-secondary);
+}
+
+.ui-combobox__button svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* Options */
+.ui-combobox__options {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+  outline: none;
+  animation: ui-slide-up var(--duration-fast) var(--ease-out);
+}
+
+.ui-combobox__options--leave {
+  transition:
+    opacity var(--duration-fast) var(--ease-in),
+    transform var(--duration-fast) var(--ease-in);
+}
+
+.ui-combobox__options--leave-from {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ui-combobox__options--leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.ui-combobox__empty {
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.ui-combobox__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-combobox__option--active {
+  background-color: var(--color-surface-hover);
+}
+
+.ui-combobox__option--selected {
+  background-color: var(--color-primary-lighter);
+}
+
+.ui-combobox__option--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-combobox__option-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-combobox__option-label {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.ui-combobox__option-description {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+
+.ui-combobox__check {
+  flex-shrink: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-primary);
+}
+
+/* Hint & Error */
+.ui-combobox__hint,
+.ui-combobox__error {
+  font-size: var(--text-xs);
+  margin-top: var(--space-1);
+}
+
+.ui-combobox__hint {
+  color: var(--color-text-tertiary);
+}
+
+.ui-combobox__error {
+  color: var(--color-danger);
+}
+</style>

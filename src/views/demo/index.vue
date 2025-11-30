@@ -1,465 +1,680 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  UiButton,
+  UiInput,
+  UiTextarea,
+  UiCheckbox,
+  UiFieldset,
+  UiSwitch,
+  UiDialog,
+  UiPopover,
+  UiDropdownMenu,
+  UiDropdownMenuItem,
+  UiDisclosure,
+  UiTabs,
+  UiListbox,
+  UiCombobox,
+  UiRadioGroup,
+  UiTransition,
+} from '@/components/ui'
+import type { SelectOption, TabItem } from '@/components/ui'
+
+// Theme
+const currentTheme = ref<string>('modern-blue')
+const themes = [
+  { id: 'modern-blue', name: 'Modern Blue' },
+  { id: 'warm-sunset', name: 'Warm Sunset' },
+  { id: 'neo-mint', name: 'Neo Mint' },
+  { id: 'slate-dark', name: 'Slate Dark' },
+]
+
+function setTheme(theme: string) {
+  currentTheme.value = theme
+  document.documentElement.setAttribute('data-theme', theme)
+}
+
+// Form states
+const inputValue = ref('')
+const textareaValue = ref('')
+const checkboxValue = ref(false)
+const checkboxIndeterminate = ref(true)
+const switchValue = ref(false)
+
+// Dialog
+const dialogOpen = ref(false)
+
+// Select/Listbox
+const selectedOption = ref<string>('')
+const selectOptions: SelectOption<string>[] = [
+  { value: 'option1', label: 'Option 1', description: 'This is the first option' },
+  { value: 'option2', label: 'Option 2', description: 'This is the second option' },
+  { value: 'option3', label: 'Option 3', disabled: true },
+  { value: 'option4', label: 'Option 4' },
+]
+
+// Combobox
+const comboboxValue = ref<string>('')
+const people: SelectOption<string>[] = [
+  { value: '1', label: 'Wade Cooper' },
+  { value: '2', label: 'Arlene Mccoy' },
+  { value: '3', label: 'Devon Webb' },
+  { value: '4', label: 'Tom Cook' },
+  { value: '5', label: 'Tanya Fox' },
+  { value: '6', label: 'Hellen Schmidt' },
+]
+
+// Radio Group
+const radioValue = ref<string>('startup')
+const planOptions: SelectOption<string>[] = [
+  { value: 'startup', label: 'Startup', description: 'Up to 5 team members' },
+  { value: 'business', label: 'Business', description: 'Up to 25 team members' },
+  { value: 'enterprise', label: 'Enterprise', description: 'Unlimited team members' },
+]
+
+// Tabs
+const selectedTab = ref('tab1')
+const tabItems: TabItem[] = [
+  { id: 'tab1', label: 'Account' },
+  { id: 'tab2', label: 'Password' },
+  { id: 'tab3', label: 'Notifications' },
+]
+
+// Transition demo
+const showTransition = ref(true)
+</script>
+
 <template>
-  <div
-    class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-12 px-4"
-  >
-    <div class="max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-12">
-        <h1 class="text-5xl font-bold text-gradient mb-4">
-          Modern UI Component Library
-        </h1>
-        <p class="text-xl text-gray-600 dark:text-gray-400">
-          科技感十足的扁平化设计系统
-        </p>
-        <div class="mt-6 flex justify-center gap-4">
-          <UiButton @click="toggleTheme" variant="outline">
-            <component :is="isDark ? Sun : Moon" class="h-5 w-5" />
-            {{ isDark ? "Light Mode" : "Dark Mode" }}
-          </UiButton>
+  <div class="demo">
+    <!-- Theme Switcher -->
+    <section class="demo-section">
+      <h2 class="demo-title">Theme Switcher</h2>
+      <div class="theme-switcher">
+        <button
+          v-for="theme in themes"
+          :key="theme.id"
+          class="theme-btn"
+          :class="{ 'theme-btn--active': currentTheme === theme.id }"
+          @click="setTheme(theme.id)"
+        >
+          {{ theme.name }}
+        </button>
+      </div>
+    </section>
+
+    <!-- Buttons -->
+    <section class="demo-section">
+      <h2 class="demo-title">Buttons</h2>
+
+      <div class="demo-group">
+        <h3 class="demo-subtitle">Variants</h3>
+        <div class="demo-row">
+          <UiButton variant="primary">Primary</UiButton>
+          <UiButton variant="secondary">Secondary</UiButton>
+          <UiButton variant="outline">Outline</UiButton>
+          <UiButton variant="ghost">Ghost</UiButton>
+          <UiButton variant="danger">Danger</UiButton>
+          <UiButton variant="success">Success</UiButton>
+          <UiButton variant="warning">Warning</UiButton>
         </div>
       </div>
 
-      <!-- Buttons Section -->
-      <Section title="Buttons" description="多种变体和尺寸的按钮组件">
-        <div class="space-y-6">
-          <div class="flex flex-wrap gap-4 items-center">
-            <UiButton variant="primary">Primary</UiButton>
-            <UiButton variant="secondary">Secondary</UiButton>
-            <UiButton variant="outline">Outline</UiButton>
-            <UiButton variant="ghost">Ghost</UiButton>
-            <UiButton variant="danger">Danger</UiButton>
-          </div>
-
-          <div class="flex flex-wrap gap-4 items-center">
-            <UiButton size="sm" variant="primary">Small</UiButton>
-            <UiButton size="md" variant="primary">Medium</UiButton>
-            <UiButton size="lg" variant="primary">Large</UiButton>
-          </div>
-
-          <div class="flex flex-wrap gap-4 items-center">
-            <UiButton :left-icon="Zap" variant="primary">With Icon</UiButton>
-            <UiButton :right-icon="ArrowRight" variant="outline">Next</UiButton>
-            <UiButton :loading="true" variant="primary">Loading</UiButton>
-            <UiButton disabled variant="primary">Disabled</UiButton>
-          </div>
+      <div class="demo-group">
+        <h3 class="demo-subtitle">Sizes</h3>
+        <div class="demo-row">
+          <UiButton size="sm">Small</UiButton>
+          <UiButton size="md">Medium</UiButton>
+          <UiButton size="lg">Large</UiButton>
         </div>
-      </Section>
+      </div>
 
-      <!-- Inputs Section -->
-      <Section title="Inputs" description="输入框组件，支持图标和错误状态">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <UiInput
-            v-model="formData.email"
-            label="Email"
-            type="email"
-            placeholder="Enter your email"
-            :left-icon="Mail"
-            hint="We'll never share your email"
-          />
-          <UiInput
-            v-model="formData.password"
-            label="Password"
-            type="password"
-            placeholder="Enter password"
-            :left-icon="Lock"
-            required
-          />
-          <UiInput
-            v-model="formData.search"
-            placeholder="Search..."
-            :left-icon="Search"
-            :right-icon="X"
-          />
-          <UiInput
-            label="Error State"
-            placeholder="Invalid input"
-            error="This field is required"
-          />
+      <div class="demo-group">
+        <h3 class="demo-subtitle">States</h3>
+        <div class="demo-row">
+          <UiButton>Default</UiButton>
+          <UiButton disabled>Disabled</UiButton>
+          <UiButton loading>Loading</UiButton>
         </div>
-      </Section>
+      </div>
 
-      <!-- Textarea Section -->
-      <Section title="Textarea" description="多行文本输入组件">
+      <div class="demo-group">
+        <h3 class="demo-subtitle">Block Button</h3>
+        <UiButton block>Block Button</UiButton>
+      </div>
+    </section>
+
+    <!-- Inputs -->
+    <section class="demo-section">
+      <h2 class="demo-title">Inputs</h2>
+
+      <div class="demo-grid">
+        <UiInput
+          v-model="inputValue"
+          label="Default Input"
+          placeholder="Enter text..."
+          hint="This is a hint message"
+        />
+
+        <UiInput
+          label="With Error"
+          placeholder="Enter text..."
+          error="This field is required"
+        />
+
+        <UiInput
+          label="Clearable"
+          placeholder="Type and clear..."
+          clearable
+          model-value="Some text"
+        />
+
+        <UiInput
+          label="Disabled"
+          placeholder="Disabled input"
+          disabled
+          model-value="Disabled value"
+        />
+
+        <UiInput
+          label="Filled Variant"
+          placeholder="Filled style..."
+          variant="filled"
+        />
+
+        <UiInput
+          label="Underline Variant"
+          placeholder="Underline style..."
+          variant="underline"
+        />
+      </div>
+    </section>
+
+    <!-- Textarea -->
+    <section class="demo-section">
+      <h2 class="demo-title">Textarea</h2>
+
+      <div class="demo-grid">
         <UiTextarea
-          v-model="formData.message"
-          label="Message"
-          placeholder="Enter your message..."
-          :rows="5"
+          v-model="textareaValue"
+          label="Description"
+          placeholder="Enter your description..."
           hint="Maximum 500 characters"
+          :max-length="500"
+          show-count
         />
-      </Section>
 
-      <!-- Checkboxes and Switches Section -->
-      <Section title="Checkboxes & Switches" description="复选框和开关组件">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div class="space-y-4">
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100">
-              Checkboxes
-            </h3>
-            <div class="space-y-3">
-              <UiCheckbox
-                v-model="formData.terms"
-                label="I accept the terms and conditions"
-              />
-              <UiCheckbox
-                v-model="formData.newsletter"
-                label="Subscribe to newsletter"
-                size="sm"
-              />
-              <UiCheckbox
-                v-model="formData.updates"
-                label="Receive product updates"
-                size="lg"
-              />
-              <UiCheckbox disabled label="Disabled checkbox" />
-            </div>
-          </div>
+        <UiTextarea
+          label="With Error"
+          placeholder="Enter text..."
+          error="This field is required"
+        />
+      </div>
+    </section>
 
-          <div class="space-y-4">
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100">
-              Switches
-            </h3>
-            <div class="space-y-3">
-              <div class="flex items-center gap-3">
-                <UiSwitch
-                  v-model="formData.notifications"
-                  label="Notifications"
-                />
-                <span class="text-sm text-gray-600 dark:text-gray-400"
-                  >Enable notifications</span
-                >
-              </div>
-              <div class="flex items-center gap-3">
-                <UiSwitch v-model="formData.marketing" size="sm" />
-                <span class="text-sm text-gray-600 dark:text-gray-400"
-                  >Marketing emails (Small)</span
-                >
-              </div>
-              <div class="flex items-center gap-3">
-                <UiSwitch v-model="formData.analytics" size="lg" />
-                <span class="text-sm text-gray-600 dark:text-gray-400"
-                  >Analytics (Large)</span
-                >
-              </div>
-            </div>
-          </div>
-        </div>
-      </Section>
+    <!-- Checkbox -->
+    <section class="demo-section">
+      <h2 class="demo-title">Checkbox</h2>
 
-      <!-- Radio Group Section -->
-      <Section title="Radio Group" description="单选按钮组">
-        <div class="space-y-6">
-          <UiRadioGroup
-            v-model="formData.plan"
-            label="Select a plan"
-            :options="planOptions"
-          />
-          <UiRadioGroup
-            v-model="formData.color"
-            label="Choose a color"
-            :options="['Red', 'Blue', 'Green']"
-            orientation="horizontal"
-          />
-        </div>
-      </Section>
+      <div class="demo-row">
+        <UiCheckbox v-model="checkboxValue" label="Accept terms and conditions" />
+        <UiCheckbox :indeterminate="checkboxIndeterminate" label="Indeterminate" />
+        <UiCheckbox disabled label="Disabled" />
+        <UiCheckbox :model-value="true" disabled label="Disabled Checked" />
+      </div>
 
-      <!-- Listbox Section -->
-      <Section title="Listbox (Select)" description="下拉选择组件">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <UiListbox
-            v-model="formData.country"
-            label="Country"
-            placeholder="Select a country"
-            :options="countries"
-          />
-          <UiListbox
-            v-model="formData.language"
-            label="Language"
-            :options="['English', 'Chinese', 'Spanish', 'French']"
-            required
-          />
-        </div>
-      </Section>
+      <div class="demo-group">
+        <UiCheckbox
+          v-model="checkboxValue"
+          label="With description"
+          description="This is a longer description that explains what this checkbox does."
+        />
+      </div>
+    </section>
 
-      <!-- Combobox Section -->
-      <Section title="Combobox" description="可搜索的下拉选择组件">
+    <!-- Switch -->
+    <section class="demo-section">
+      <h2 class="demo-title">Switch</h2>
+
+      <div class="demo-row">
+        <UiSwitch v-model="switchValue" label="Enable notifications" />
+        <UiSwitch disabled label="Disabled" />
+        <UiSwitch :model-value="true" disabled label="Disabled On" />
+      </div>
+
+      <div class="demo-group">
+        <UiSwitch
+          v-model="switchValue"
+          label="Dark mode"
+          description="Enable dark mode for a better experience at night."
+          size="lg"
+        />
+      </div>
+    </section>
+
+    <!-- Fieldset -->
+    <section class="demo-section">
+      <h2 class="demo-title">Fieldset</h2>
+
+      <UiFieldset legend="User Information" description="Please fill in your personal details.">
+        <UiInput label="Full Name" placeholder="John Doe" />
+        <UiInput label="Email" type="email" placeholder="john@example.com" />
+      </UiFieldset>
+    </section>
+
+    <!-- Listbox / Select -->
+    <section class="demo-section">
+      <h2 class="demo-title">Listbox (Select)</h2>
+
+      <div class="demo-grid">
+        <UiListbox
+          v-model="selectedOption"
+          :options="selectOptions"
+          label="Choose an option"
+          placeholder="Select..."
+        />
+
+        <UiListbox
+          :options="selectOptions"
+          label="With Error"
+          error="Please select an option"
+        />
+      </div>
+    </section>
+
+    <!-- Combobox -->
+    <section class="demo-section">
+      <h2 class="demo-title">Combobox (Autocomplete)</h2>
+
+      <div class="demo-grid">
         <UiCombobox
-          v-model="formData.framework"
-          label="Framework"
-          placeholder="Search frameworks..."
-          :options="frameworks"
+          v-model="comboboxValue"
+          :options="people"
+          label="Assign to"
+          placeholder="Search people..."
         />
-      </Section>
+      </div>
+    </section>
 
-      <!-- Tabs Section -->
-      <Section title="Tabs" description="标签页组件">
-        <UiTabs v-model="activeTab" :tabs="tabItems">
-          <template #panel-0>
-            <div class="p-6 bg-white dark:bg-gray-800 rounded-lg">
-              <h3 class="text-lg font-semibold mb-2">Vue 3 Content</h3>
-              <p class="text-gray-600 dark:text-gray-400">
-                The Progressive JavaScript Framework. An approachable,
-                performant and versatile framework for building web user
-                interfaces.
-              </p>
+    <!-- Radio Group -->
+    <section class="demo-section">
+      <h2 class="demo-title">Radio Group</h2>
+
+      <div class="demo-grid">
+        <UiRadioGroup
+          v-model="radioValue"
+          :options="planOptions"
+          label="Select a plan"
+        />
+
+        <UiRadioGroup
+          v-model="radioValue"
+          :options="planOptions"
+          label="Cards Variant"
+          variant="cards"
+        />
+      </div>
+    </section>
+
+    <!-- Dropdown Menu -->
+    <section class="demo-section">
+      <h2 class="demo-title">Dropdown Menu</h2>
+
+      <div class="demo-row">
+        <UiDropdownMenu>
+          <template #trigger="{ open }">
+            <UiButton variant="outline">
+              Options
+              <svg
+                :class="{ 'rotate-180': open }"
+                class="icon-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </UiButton>
+          </template>
+
+          <UiDropdownMenuItem>
+            <template #icon>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </template>
+            Edit
+            <template #shortcut>⌘E</template>
+          </UiDropdownMenuItem>
+
+          <UiDropdownMenuItem>
+            <template #icon>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </template>
+            Duplicate
+            <template #shortcut>⌘D</template>
+          </UiDropdownMenuItem>
+
+          <UiDropdownMenuItem disabled>Archive</UiDropdownMenuItem>
+
+          <UiDropdownMenuItem danger>
+            <template #icon>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3,6 5,6 21,6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </template>
+            Delete
+            <template #shortcut>⌘⌫</template>
+          </UiDropdownMenuItem>
+        </UiDropdownMenu>
+      </div>
+    </section>
+
+    <!-- Popover -->
+    <section class="demo-section">
+      <h2 class="demo-title">Popover</h2>
+
+      <div class="demo-row">
+        <UiPopover placement="bottom">
+          <template #trigger>
+            <UiButton variant="outline">Bottom Popover</UiButton>
+          </template>
+          <div class="popover-content">
+            <h4>Popover Title</h4>
+            <p>This is a popover with some content.</p>
+          </div>
+        </UiPopover>
+
+        <UiPopover placement="top">
+          <template #trigger>
+            <UiButton variant="outline">Top Popover</UiButton>
+          </template>
+          <div class="popover-content">
+            <h4>Popover Title</h4>
+            <p>This popover appears above the trigger.</p>
+          </div>
+        </UiPopover>
+      </div>
+    </section>
+
+    <!-- Disclosure -->
+    <section class="demo-section">
+      <h2 class="demo-title">Disclosure (Accordion)</h2>
+
+      <div class="disclosure-group">
+        <UiDisclosure default-open>
+          <template #title>What is your refund policy?</template>
+          If you're unhappy with your purchase for any reason, email us within 90 days
+          and we'll refund you in full, no questions asked.
+        </UiDisclosure>
+
+        <UiDisclosure>
+          <template #title>Do you offer technical support?</template>
+          Yes! We offer 24/7 technical support via email and chat.
+          Our team is always ready to help you with any issues.
+        </UiDisclosure>
+
+        <UiDisclosure>
+          <template #title>Can I change my plan later?</template>
+          Absolutely! You can upgrade or downgrade your plan at any time.
+          Changes will be reflected in your next billing cycle.
+        </UiDisclosure>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <section class="demo-section">
+      <h2 class="demo-title">Tabs</h2>
+
+      <div class="demo-group">
+        <h3 class="demo-subtitle">Line Variant (Default)</h3>
+        <UiTabs v-model="selectedTab" :tabs="tabItems">
+          <template #tab1>
+            <div class="tab-content">
+              <h4>Account Settings</h4>
+              <p>Manage your account settings and preferences here.</p>
             </div>
           </template>
-          <template #panel-1>
-            <div class="p-6 bg-white dark:bg-gray-800 rounded-lg">
-              <h3 class="text-lg font-semibold mb-2">React Content</h3>
-              <p class="text-gray-600 dark:text-gray-400">
-                A JavaScript library for building user interfaces with
-                component-based architecture.
-              </p>
+          <template #tab2>
+            <div class="tab-content">
+              <h4>Password Settings</h4>
+              <p>Change your password and manage security options.</p>
             </div>
           </template>
-          <template #panel-2>
-            <div class="p-6 bg-white dark:bg-gray-800 rounded-lg">
-              <h3 class="text-lg font-semibold mb-2">Svelte Content</h3>
-              <p class="text-gray-600 dark:text-gray-400">
-                Cybernetically enhanced web apps with truly reactive framework.
-              </p>
+          <template #tab3>
+            <div class="tab-content">
+              <h4>Notification Preferences</h4>
+              <p>Configure how and when you receive notifications.</p>
             </div>
           </template>
         </UiTabs>
-      </Section>
+      </div>
 
-      <!-- Dialog Section -->
-      <Section title="Dialog" description="模态对话框组件">
-        <div class="flex gap-4">
-          <UiButton @click="isDialogOpen = true" variant="primary">
-            Open Dialog
-          </UiButton>
-        </div>
-
-        <UiDialog
-          :is-open="isDialogOpen"
-          @update:is-open="isDialogOpen = $event"
-          title="Welcome"
-          description="This is a beautiful dialog component"
-        >
-          <p class="text-gray-600 dark:text-gray-400">
-            This dialog component features smooth animations, backdrop blur, and
-            a modern design.
-          </p>
-          <template #footer>
-            <UiButton @click="isDialogOpen = false" variant="ghost"
-              >Cancel</UiButton
-            >
-            <UiButton @click="isDialogOpen = false" variant="primary"
-              >Confirm</UiButton
-            >
+      <div class="demo-group">
+        <h3 class="demo-subtitle">Pills Variant</h3>
+        <UiTabs :tabs="tabItems" variant="pills">
+          <template #tab1>
+            <div class="tab-content">Account content</div>
           </template>
-        </UiDialog>
-      </Section>
-
-      <!-- Dropdown Menu Section -->
-      <Section title="Dropdown Menu" description="下拉菜单组件">
-        <UiDropdownMenu>
-          <template #trigger>
-            <span>Actions</span>
+          <template #tab2>
+            <div class="tab-content">Password content</div>
           </template>
-          <UiDropdownMenuItem
-            :icon="User"
-            label="Profile"
-            @click="handleAction('profile')"
-          />
-          <UiDropdownMenuItem
-            :icon="Settings"
-            label="Settings"
-            shortcut="⌘S"
-            @click="handleAction('settings')"
-          />
-          <UiDropdownMenuItem
-            :icon="LogOut"
-            label="Logout"
-            variant="danger"
-            @click="handleAction('logout')"
-          />
-        </UiDropdownMenu>
-      </Section>
-
-      <!-- Popover Section -->
-      <Section title="Popover" description="弹出层组件">
-        <UiPopover align="center" width="md">
-          <template #trigger>
-            <span>Show Popover</span>
+          <template #tab3>
+            <div class="tab-content">Notifications content</div>
           </template>
-          <div class="space-y-3">
-            <h3 class="font-semibold text-gray-900 dark:text-gray-100">
-              Popover Title
-            </h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              This is a popover component with smooth transitions and flexible
-              positioning.
-            </p>
-            <UiButton size="sm" variant="primary" full-width>Action</UiButton>
-          </div>
-        </UiPopover>
-      </Section>
+        </UiTabs>
+      </div>
 
-      <!-- Disclosure Section -->
-      <Section title="Disclosure" description="可折叠面板组件">
-        <div class="space-y-3">
-          <UiDisclosure title="What is Vue.js?" variant="bordered">
-            <p>
-              Vue.js is a progressive JavaScript framework for building user
-              interfaces. It's designed to be incrementally adoptable.
-            </p>
-          </UiDisclosure>
-          <UiDisclosure title="What is UnoCSS?" variant="bordered">
-            <p>
-              UnoCSS is an instant on-demand atomic CSS engine that provides
-              ultimate flexibility and performance.
-            </p>
-          </UiDisclosure>
-          <UiDisclosure title="What is Headless UI?" variant="bordered">
-            <p>
-              Headless UI provides completely unstyled, fully accessible UI
-              components, designed to integrate beautifully with Tailwind CSS.
-            </p>
-          </UiDisclosure>
-        </div>
-      </Section>
+      <div class="demo-group">
+        <h3 class="demo-subtitle">Enclosed Variant</h3>
+        <UiTabs :tabs="tabItems" variant="enclosed">
+          <template #tab1>
+            <div class="tab-content">Account content</div>
+          </template>
+          <template #tab2>
+            <div class="tab-content">Password content</div>
+          </template>
+          <template #tab3>
+            <div class="tab-content">Notifications content</div>
+          </template>
+        </UiTabs>
+      </div>
+    </section>
 
-      <!-- Fieldset Section -->
-      <Section title="Fieldset" description="表单字段集组件">
-        <UiFieldset
-          legend="User Information"
-          description="Please fill in your details"
-        >
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <UiInput label="First Name" placeholder="John" />
-            <UiInput label="Last Name" placeholder="Doe" />
-            <UiInput
-              label="Email"
-              type="email"
-              placeholder="john@example.com"
-            />
-            <UiInput label="Phone" type="tel" placeholder="+1 (555) 000-0000" />
-          </div>
-        </UiFieldset>
-      </Section>
-    </div>
+    <!-- Dialog -->
+    <section class="demo-section">
+      <h2 class="demo-title">Dialog (Modal)</h2>
+
+      <UiButton @click="dialogOpen = true">Open Dialog</UiButton>
+
+      <UiDialog
+        v-model:open="dialogOpen"
+        title="Delete Account"
+        description="Are you sure you want to delete your account? This action cannot be undone."
+      >
+        <p>All of your data will be permanently removed. This action cannot be undone.</p>
+
+        <template #footer>
+          <UiButton variant="outline" @click="dialogOpen = false">Cancel</UiButton>
+          <UiButton variant="danger" @click="dialogOpen = false">Delete</UiButton>
+        </template>
+      </UiDialog>
+    </section>
+
+    <!-- Transition -->
+    <section class="demo-section">
+      <h2 class="demo-title">Transition</h2>
+
+      <div class="demo-row">
+        <UiButton @click="showTransition = !showTransition">
+          Toggle Transition
+        </UiButton>
+      </div>
+
+      <div class="transition-demo">
+        <UiTransition :show="showTransition" type="scale-fade">
+          <div class="transition-box">Scale Fade</div>
+        </UiTransition>
+      </div>
+    </section>
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref } from "vue";
-import { useDark } from "@vueuse/core";
-import {
-  Zap,
-  ArrowRight,
-  Mail,
-  Lock,
-  Search,
-  X,
-  User,
-  Settings,
-  LogOut,
-  Sun,
-  Moon,
-} from "lucide-vue-next";
+<style scoped>
+.demo {
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--font-family);
+}
 
-import Section from "@/components/Section.vue";
-import Button from "@/components/ui/Button.vue";
-import Input from "@/components/ui/Input.vue";
-import Textarea from "@/components/ui/Textarea.vue";
-import Checkbox from "@/components/ui/Checkbox.vue";
-import Switch from "@/components/ui/Switch.vue";
-import RadioGroup from "@/components/ui/RadioGroup.vue";
-import Listbox from "@/components/ui/Listbox.vue";
-import Combobox from "@/components/ui/Combobox.vue";
-import Tabs from "@/components/ui/Tabs.vue";
-import Dialog from "@/components/ui/Dialog.vue";
-import DropdownMenu from "@/components/ui/DropdownMenu.vue";
-import DropdownMenuItem from "@/components/ui/DropdownMenuItem.vue";
-import Popover from "@/components/ui/Popover.vue";
-import Disclosure from "@/components/ui/Disclosure.vue";
-import Fieldset from "@/components/ui/Fieldset.vue";
+.demo-section {
+  margin-bottom: var(--space-10);
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+}
 
-import type { RadioOption, SelectOption, TabItem } from "@/components/ui";
+.demo-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-6) 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
 
-// Alias components with Ui prefix
-const UiButton = Button;
-const UiInput = Input;
-const UiTextarea = Textarea;
-const UiCheckbox = Checkbox;
-const UiSwitch = Switch;
-const UiRadioGroup = RadioGroup;
-const UiListbox = Listbox;
-const UiCombobox = Combobox;
-const UiTabs = Tabs;
-const UiDialog = Dialog;
-const UiDropdownMenu = DropdownMenu;
-const UiDropdownMenuItem = DropdownMenuItem;
-const UiPopover = Popover;
-const UiDisclosure = Disclosure;
-const UiFieldset = Fieldset;
+.demo-subtitle {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-3) 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
 
-// Theme
-const isDark = useDark();
-console.log(isDark.value)
-const toggleTheme = () => {
-  isDark.value = !isDark.value
-};
+.demo-group {
+  margin-bottom: var(--space-6);
+}
 
-// Form Data
-const formData = ref({
-  email: "",
-  password: "",
-  search: "",
-  message: "",
-  terms: false,
-  newsletter: true,
-  updates: false,
-  notifications: true,
-  marketing: false,
-  analytics: true,
-  plan: "pro",
-  color: "Blue",
-  country: "us",
-  language: "English",
-  framework: null,
-});
+.demo-group:last-child {
+  margin-bottom: 0;
+}
 
-// Options
-const planOptions: RadioOption[] = [
-  { label: "Free", value: "free", description: "For personal projects" },
-  { label: "Pro", value: "pro", description: "For professional use" },
-  {
-    label: "Enterprise",
-    value: "enterprise",
-    description: "For large organizations",
-  },
-];
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
 
-const countries: SelectOption[] = [
-  { label: "United States", value: "us" },
-  { label: "China", value: "cn" },
-  { label: "Japan", value: "jp" },
-  { label: "Germany", value: "de" },
-  { label: "France", value: "fr" },
-];
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
 
-const frameworks: SelectOption[] = [
-  { label: "Vue.js", value: "vue" },
-  { label: "React", value: "react" },
-  { label: "Svelte", value: "svelte" },
-  { label: "Angular", value: "angular" },
-  { label: "Solid", value: "solid" },
-];
+/* Theme Switcher */
+.theme-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 
-const tabItems: TabItem[] = [
-  { label: "Vue" },
-  { label: "React" },
-  { label: "Svelte" },
-];
+.theme-btn {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
 
-const activeTab = ref(0);
-const isDialogOpen = ref(false);
+.theme-btn:hover {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-surface-hover);
+}
 
-const handleAction = (action: string) => {
-  console.log("Action:", action);
-};
-</script>
+.theme-btn--active {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-lighter);
+  color: var(--color-primary);
+}
+
+/* Icon chevron */
+.icon-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+/* Popover content */
+.popover-content h4 {
+  margin: 0 0 var(--space-2) 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.popover-content p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Disclosure group */
+.disclosure-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Tab content */
+.tab-content {
+  padding: var(--space-4);
+  background-color: var(--color-surface-hover);
+  border-radius: var(--radius-lg);
+}
+
+.tab-content h4 {
+  margin: 0 0 var(--space-2) 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.tab-content p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Transition demo */
+.transition-demo {
+  margin-top: var(--space-4);
+  min-height: 100px;
+}
+
+.transition-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-8);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  border-radius: var(--radius-xl);
+  font-weight: var(--font-medium);
+}
+</style>

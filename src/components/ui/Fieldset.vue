@@ -1,40 +1,60 @@
-<template>
-  <fieldset :class="fieldsetClasses" :disabled="disabled">
-    <legend v-if="legend" class="text-base font-semibold text-gray-900 dark:text-gray-100">
-      {{ legend }}
-    </legend>
-    <p v-if="description" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-      {{ description }}
-    </p>
-    <div class="mt-4 space-y-4">
-      <slot />
-    </div>
-  </fieldset>
-</template>
-
 <script setup lang="ts">
-import { computed } from 'vue'
-
 interface Props {
   legend?: string
   description?: string
   disabled?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   disabled: false,
 })
-
-const fieldsetClasses = computed(() => {
-  const base = [
-    'rounded-lg border-2 p-6',
-    'transition-all duration-200',
-  ]
-
-  const state = props.disabled
-    ? 'border-gray-200 dark:border-gray-700 opacity-50'
-    : 'border-gray-300 dark:border-gray-600'
-
-  return [...base, state].join(' ')
-})
 </script>
+
+<template>
+  <fieldset class="ui-fieldset" :class="{ 'ui-fieldset--disabled': disabled }" :disabled="disabled">
+    <legend v-if="legend" class="ui-fieldset__legend">
+      {{ legend }}
+    </legend>
+    <p v-if="description" class="ui-fieldset__description">
+      {{ description }}
+    </p>
+    <div class="ui-fieldset__content">
+      <slot />
+    </div>
+  </fieldset>
+</template>
+
+<style>
+.ui-fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  margin: 0;
+  background-color: var(--color-surface);
+}
+
+.ui-fieldset--disabled {
+  opacity: 0.6;
+}
+
+.ui-fieldset__legend {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  padding: 0 var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+}
+
+.ui-fieldset__description {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin: var(--space-1) 0 var(--space-4) 0;
+  line-height: var(--leading-relaxed);
+}
+
+.ui-fieldset__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+</style>
